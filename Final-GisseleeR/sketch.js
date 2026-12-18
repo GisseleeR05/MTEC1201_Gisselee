@@ -8,7 +8,8 @@ face expressions.
 */
 // Variables
 let cuteCat;
-let earX = 265;
+let cuteFont;
+let blinking = false;
 let gameStart = false;
 
 // Lists
@@ -19,8 +20,12 @@ let expressionIndex = 0;
 let eyeColorIndex = 0;
 let furColorIndex = 0;
 
+function preload(){
+  cuteFont = loadFont("Fredoka-Regular.ttf");
+}
 function setup() {
   createCanvas(1000, 1000);
+  textFont(cuteFont);
 
 allFurcolors[0] = color("white");
 allFurcolors[1] = color(135, 112, 112);
@@ -50,18 +55,27 @@ function draw() {
   if (gameStart == false){
     startScreen();
   } else {
+/*Reference for push, translate and pop: 
+“pop().” p5.js, https://p5js.org/reference/p5/pop/.
+“push().” p5.js, https://p5js.org/reference/p5/push/.
+“translate().” p5.js, https://p5js.org/reference/p5/translate/. */
+    push();
+    translate(100, 0);
     cuteCat.display();
+    pop();
     customizeButtons();
     resetButton();
   }
 }
 // Starting Screen
 function startScreen(){
+  textAlign(CENTER, CENTER);
 // Start button
 fill(39, 88, 207);
 stroke("black");
 strokeWeight(3);
 rect(375, 680, 250, 80, 10);
+
 fill("white");
 noStroke();
 textSize(30);
@@ -73,11 +87,13 @@ noStroke();
 textAlign(CENTER, CENTER);
 textSize(50);
 text("CUSTOMIZE YOUR CUTE CAT!", 500, 180);
+
 // Instructions
 textSize(35);
-text("How to play", 500, 350);
+text("HOW TO PLAY", 500, 350);
 textSize(30);
-text("Click on the buttons to change the cat's apperance", 500, 470);
+text("CLICK THE BUTTONS TO CHANGE THE CAT'S APPEARANCE", 500, 480);
+text("HOLD SPACEBAR TO MAKE THE CAT BLINK", 500, 520);
 
 }
 function resetButton(){
@@ -108,9 +124,9 @@ function customizeButtons(){
   textSize(25);
   textAlign(CENTER, CENTER);
 
-  text("Fur Color", 200, 630);
-  text("Eye Color", 500, 630);
-  text("Expression", 800, 630);
+  text("FUR COLOR", 200, 630);
+  text("EYE COLOR", 500, 630);
+  text("EXPRESSION", 800, 630);
 
 }
 
@@ -121,7 +137,7 @@ class Cat{
     this.innerEarColor = color(191, 130, 170);
     this.furColor = allFurcolors[furColorIndex];
     this.earColor = allFurcolors[furColorIndex]; 
-    this.blushColor = color(232, 128, 185); 
+
 
   //Cat's ear animation
     this.earWiggle = 0;
@@ -165,18 +181,28 @@ class Cat{
     line(290, 350 + i * 12, 220, 335 + i * 25 + this.whiskerWiggle);
     line(510, 350 + i * 12, 580, 335 + i * 25 + this.whiskerWiggle);
   }
+
   //Expressions
   this.drawExpression();  
 }
-
+// Cat's eye interaction to make it blink
+drawBlinking(){
+  stroke("black");
+  strokeWeight(3);
+  if(blinking == true){
+    line(340, 330, 360, 330);
+    line(440, 330, 460, 330);
+  } else{
+    fill(allEyecolors[eyeColorIndex]);
+    ellipse(350, 330, 20, 30);
+    ellipse(450, 330, 20, 30);
+  }
+}
 //Method #1: If statements to draw each expression
   drawExpression(){
     if(catExpressions[expressionIndex] == "neutral" ){
       //Eyes
-      stroke("black");
-      fill(allEyecolors[eyeColorIndex]);
-      ellipse(350, 330, 20, 30);
-      ellipse(450, 330, 20, 30);
+      this.drawBlinking();
 
       //Mouth
       stroke("black");
@@ -186,10 +212,7 @@ class Cat{
     }
     else if (catExpressions[expressionIndex] == "happy"){
       //Eyes
-      stroke("black");
-      fill(allEyecolors[eyeColorIndex]);
-      ellipse(350, 330, 20, 30);
-      ellipse(450, 330, 20, 30);
+      this.drawBlinking();
 
       //Mouth
       noFill();
@@ -201,10 +224,7 @@ class Cat{
     }  
     else if(catExpressions[expressionIndex] == "angry"){
       //Eyes
-      stroke("black");
-      fill(allEyecolors[eyeColorIndex]);
-      ellipse(350, 330, 20, 30);
-      ellipse(450, 330, 20, 30); 
+      this.drawBlinking();
       line(335, 310, 365, 320);
       line(435, 320, 465, 310);
 
@@ -217,10 +237,7 @@ class Cat{
     }
     else if(catExpressions[expressionIndex] == "surprised"){
       //Eyes
-      stroke("black");
-      fill(allEyecolors[eyeColorIndex]);
-      ellipse(350, 330, 20, 30);
-      ellipse(450, 330, 20, 30); 
+      this.drawBlinking();
       line(335, 310, 365, 303);
       line(435, 303, 465, 310);
 
@@ -236,6 +253,7 @@ restart(){
   furColorIndex = 0;
   eyeColorIndex = 0;
   expressionIndex = 0;
+  blinking = false;
   gameStart = false;
 }
 }
@@ -273,5 +291,18 @@ else if (mouseX >= 700 && mouseX <= 900 && mouseY >= 600 && mouseY <= 660){
 else if (mouseX >= 400 && mouseX <= 600 && mouseY >= 800 && mouseY <= 860){
   cuteCat.restart(); 
     }
+  }
+}
+
+function keyPressed(){
+  if (key == " " && gameStart == true){
+    blinking = true;
+    return false;
+  }
+}
+
+function keyReleased(){
+  if(key == " "){
+    blinking = false;
   }
 }
