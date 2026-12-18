@@ -1,10 +1,11 @@
 /*
 Gisselee Rivera
 Title: Cute Cat 
-Instructions: Click to make eyes blink,
-ears wiggle. Use left and right arrow keys
-to switch between cats. Press 'F' to change 
-face expressions.
+Instructions: 
+Click to make eyes blink.
+Press buttons to customize your cat.
+Use spacebar to make the cat blink.
+Reset for the main screen.
 */
 // Variables
 let cuteCat;
